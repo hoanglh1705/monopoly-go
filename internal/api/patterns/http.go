@@ -13,15 +13,9 @@ type HTTP struct {
 	store *pattern.Store
 }
 
-type RevealedDoor struct {
-	Row     int  `json:"row"`
-	Col     int  `json:"col"`
-	Outcome byte `json:"outcome"`
-}
-
 type UpdateRequest struct {
-	Revealed  []RevealedDoor `json:"revealed"`
-	Increment uint32         `json:"increment,omitempty"`
+	Revealed  []pattern.RevealedDoor `json:"revealed"`
+	Increment uint32                `json:"increment,omitempty"`
 }
 
 type UpdateResponse struct {
@@ -43,25 +37,10 @@ func (h *HTTP) update(c echo.Context) error {
 	if err := c.Bind(&req); err != nil {
 		return err
 	}
-	if len(req.Revealed) != pattern.NDoors {
-		return server.NewHTTPValidationError("must provide 12 doors")
-	}
 
-	var outcomes [pattern.NDoors]byte
-	seen := make(map[int]struct{}, len(req.Revealed))
-	for _, r := range req.Revealed {
-		if r.Row < 1 || r.Row > pattern.ROWS || r.Col < 1 || r.Col > pattern.COLS {
-			return server.NewHTTPValidationError("invalid row/col")
-		}
-		if r.Outcome < pattern.Diamond || r.Outcome > pattern.Silver {
-			return server.NewHTTPValidationError("invalid outcome")
-		}
-		doorIdx := (r.Row-1)*pattern.COLS + (r.Col - 1)
-		if _, ok := seen[doorIdx]; ok {
-			return server.NewHTTPValidationError("duplicated door")
-		}
-		seen[doorIdx] = struct{}{}
-		outcomes[doorIdx] = r.Outcome
+	outcomes, err := h.store.OutcomesFromRevealedDoors(req.Revealed)
+	if err != nil {
+		return server.NewHTTPValidationError(err.Error())
 	}
 
 	pid, newWeight, err := h.store.UpdateWeight(outcomes, req.Increment)
