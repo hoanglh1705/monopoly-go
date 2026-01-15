@@ -1,0 +1,29 @@
+###
+curl --location 'localhost:8082/predict' \
+--header 'Content-Type: application/json' \
+--data '{
+  "revealed": [
+    { "row": 1, "col": 1, "outcome": 1 },
+    { "row": 2, "col": 2, "outcome": 3 }
+  ]
+}'
+
+### Update
+curl --location 'localhost:8082/patterns/update' \
+--header 'Content-Type: application/json' \
+--data '{
+  "revealed": [
+    { "row": 1, "col": 1, "outcome": 2 },
+    { "row": 1, "col": 2, "outcome": 2 },
+    { "row": 1, "col": 3, "outcome": 1 },
+    { "row": 1, "col": 4, "outcome": 1 },
+    { "row": 2, "col": 1, "outcome": 2 },
+    { "row": 2, "col": 2, "outcome": 3 },
+    { "row": 2, "col": 3, "outcome": 3 },
+    { "row": 2, "col": 4, "outcome": 3 },
+    { "row": 3, "col": 1, "outcome": 1 },
+    { "row": 3, "col": 2, "outcome": 3 },
+    { "row": 3, "col": 3, "outcome": 3 },
+    { "row": 3, "col": 4, "outcome": 2 }
+  ]
+}'

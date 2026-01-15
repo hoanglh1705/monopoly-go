@@ -1,0 +1,8 @@
+app: monopoly-go
+log_level: debug
+db_url: ""
+debug: true
+db_log: true
+env: dev
+http_port: 8082
+auto_migration: true
